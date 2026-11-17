@@ -1,20 +1,219 @@
-<!--
-  ml5.js imageClassifier + Teachable Machine Dog Interaction
-  Adapted from dano's sketch (DSWxk5SiO)
--->
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Teachable Machine Dog Interaction</title>
-    <link rel="stylesheet" href="style.css" />
-    <!-- p5.js and ml5.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.10/p5.min.js"></script>
-    <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
-  </head>
-  <body>
-    <script src="sketch.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Storybook of Wonders - Powered by IBM Granite 4.2 8B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=MedievalSharp&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- p5.js library for magical fairy dust & ambient background effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+</head>
+<body>
+  <!-- Ambient canvas in the background -->
+  <div id="p5-canvas-container"></div>
+
+  <div class="site-wrapper">
+    <!-- Header banner -->
+    <header class="storybook-header">
+      <div class="header-content">
+        <div class="title-group">
+          <span class="quill-icon">✨ 📖</span>
+          <h1>The Storybook of Wonders</h1>
+        </div>
+        <div class="api-badge-pill" id="settingsToggleBtn" title="Click to configure IBM Granite API / Provider Key">
+          <span class="pulsing-gem"></span>
+          <span class="badge-text">Model: <strong>ibm-granite/granite-4.2-8b</strong></span>
+          <span class="settings-gear">⚙️</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tabletop Workspace -->
+    <main class="tabletop">
+      
+      <!-- LEFT SIDE: Word Bank Panel -->
+      <aside class="wordbank-sidebar">
+        <div class="wordbank-header">
+          <div class="bank-title-row">
+            <h2>Word Bank</h2>
+            <span class="scroll-icon">📜</span>
+          </div>
+          <p class="bank-desc">Drag & drop 5 words onto the book's left page to cast a tale.</p>
+          <button id="randomBtn" class="random-btn" title="Refresh the word bank with new whimsical words">
+            <span class="btn-dice">🎲</span> Random Words
+          </button>
+        </div>
+
+        <div class="wordbank-tiles-container" id="wordBank">
+          <!-- Dynamically populated word chips -->
+        </div>
+
+        <div class="wordbank-footer">
+          <div class="word-counter-pill">
+            Words Placed: <strong id="placedCount">0</strong> / 5
+          </div>
+          <button id="clearBtn" class="clear-btn" title="Return placed words back to the bank">
+            ↺ Reset Page
+          </button>
+        </div>
+      </aside>
+
+      <!-- CENTER: Big Red Storybook -->
+      <div class="book-stage">
+        <!-- Giant Red Leather Bound Book -->
+        <div class="big-red-book" id="bigRedBook">
+          
+          <!-- Ornate Gold Corner Metal Accents -->
+          <div class="corner-metal top-left"></div>
+          <div class="corner-metal top-right"></div>
+          <div class="corner-metal bottom-left"></div>
+          <div class="corner-metal bottom-right"></div>
+
+          <!-- Book Ribbon Bookmark -->
+          <div class="silk-ribbon"></div>
+
+          <!-- Book Pages Spread -->
+          <div class="book-pages-spread">
+            
+            <!-- LEFT PAGE: Word Drop Zone -->
+            <section class="page page-left" id="leftPage">
+              <div class="page-inner">
+                <div class="page-header-decor">
+                  <span class="ornament">❧</span>
+                  <span class="chapter-no">Page I • The Ingredients</span>
+                  <span class="ornament">❧</span>
+                </div>
+
+                <div class="dropzone-instruction">
+                  <p>Drop 5 magical words into the golden slots below:</p>
+                </div>
+
+                <!-- 5 Golden Word Slots -->
+                <div class="drop-slots-grid" id="slotsGrid">
+                  <div class="word-slot" data-slot="0">
+                    <span class="slot-number">1</span>
+                    <span class="slot-placeholder">Drop word here</span>
+                  </div>
+                  <div class="word-slot" data-slot="1">
+                    <span class="slot-number">2</span>
+                    <span class="slot-placeholder">Drop word here</span>
+                  </div>
+                  <div class="word-slot" data-slot="2">
+                    <span class="slot-number">3</span>
+                    <span class="slot-placeholder">Drop word here</span>
+                  </div>
+                  <div class="word-slot" data-slot="3">
+                    <span class="slot-number">4</span>
+                    <span class="slot-placeholder">Drop word here</span>
+                  </div>
+                  <div class="word-slot" data-slot="4">
+                    <span class="slot-number">5</span>
+                    <span class="slot-placeholder">Drop word here</span>
+                  </div>
+                </div>
+
+                <!-- Status Prompt Message -->
+                <div class="summon-status" id="summonStatus">
+                  <span class="ink-quill">✒️</span>
+                  <span id="summonMessage">Place 5 words to begin weaving the chronicle...</span>
+                </div>
+
+                <div class="page-footer-decor">
+                  <span class="page-num">- 1 -</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Book Spine Crease -->
+            <div class="book-spine-crease">
+              <div class="spine-highlight"></div>
+            </div>
+
+            <!-- RIGHT PAGE: Generated Story Area -->
+            <section class="page page-right" id="rightPage">
+              <div class="page-inner">
+                <div class="page-header-decor">
+                  <span class="ornament">❧</span>
+                  <span class="chapter-no" id="rightPageChapter">Page II • The Tale</span>
+                  <span class="ornament">❧</span>
+                </div>
+
+                <!-- Story Title & Content -->
+                <div class="story-scroll-view" id="storyScrollView">
+                  <div class="story-idle-state" id="storyIdleState">
+                    <div class="idle-illustration">🏰 ✨ 🐉</div>
+                    <h3>The Ink Awaits</h3>
+                    <p>Once you gather 5 words upon the left leaf, <strong>IBM Granite 4.2 8B</strong> will awaken and breathe life into a tale on this very parchment.</p>
+                  </div>
+
+                  <!-- Thinking Box for Granite's CoT (<think>...</think>) -->
+                  <div class="granite-thought-box hidden" id="thoughtBox">
+                    <div class="thought-header">
+                      <span>🧠 Granite 4.2 8B Reasoning Trace</span>
+                      <span class="toggle-thought-btn" id="toggleThought">Hide</span>
+                    </div>
+                    <div class="thought-content" id="thoughtContent"></div>
+                  </div>
+
+                  <!-- The Story Content -->
+                  <div class="story-manuscript hidden" id="storyManuscript">
+                    <h2 class="manuscript-title" id="manuscriptTitle"></h2>
+                    <div class="manuscript-body" id="manuscriptBody"></div>
+                    <div class="manuscript-finis">✦ Finis ✦</div>
+                  </div>
+                </div>
+
+                <div class="page-footer-decor">
+                  <span class="page-num">- 2 -</span>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Modal for API Key Settings -->
+    <div class="modal-backdrop hidden" id="apiModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>IBM Granite 4.2 8B Configuration</h3>
+          <button class="modal-close-btn" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-info">
+            Enter your API credentials to connect directly to <code>ibm-granite/granite-4.2-8b</code>.
+            If left blank, the book seamlessly uses its built-in storyweaver engine!
+          </p>
+          <div class="form-group">
+            <label for="providerSelect">Provider Endpoint:</label>
+            <select id="providerSelect">
+              <option value="deepinfra">DeepInfra (https://api.deepinfra.com/v1/openai)</option>
+              <option value="custom">Custom OpenAI-compatible Endpoint</option>
+            </select>
+          </div>
+          <div class="form-group" id="customUrlGroup" style="display: none;">
+            <label for="customEndpointUrl">Endpoint Base URL:</label>
+            <input type="text" id="customEndpointUrl" placeholder="https://your-custom-endpoint/v1" />
+          </div>
+          <div class="form-group">
+            <label for="apiKeyInput">API Key (Bearer Token):</label>
+            <input type="password" id="apiKeyInput" placeholder="e.g. sk-..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="save-api-btn" id="saveApiBtn">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="sketch.js"></script>
+</body>
 </html>
